@@ -6,7 +6,7 @@
  */
 
 const HEARTBEAT_MS = 30_000;  // POST to keep session alive
-const POLL_MS      = 10_000;  // GET to refresh count shown in badge
+const POLL_MS      = 15_000;  // GET to refresh count shown in badge
 
 let _sessionId = null;
 let _heartbeatTimer = null;
@@ -85,13 +85,15 @@ export async function initPresence(onCountChange) {
 
   _sessionId = generateId();
 
-  // Resolve geo first (client-side, browser → ipwho.is — avoids datacenter IP blocks)
-  // Must be awaited so the first heartbeat carries geo params
-  _geo = await selfGeo();
+  // Register immediately so the counter appears at once; geo follows later.
+  notify((await apiPost(_sessionId, null)) ?? { count: 1, locations: [] });
 
-  // Register this session and get initial count + locations
-  const initial = await apiPost(_sessionId, _geo);
-  notify(initial ?? { count: 1, locations: [] });
+  // Resolve geo in the background (browser → ipwho.is) and re-announce with it
+  selfGeo().then(async (geo) => {
+    if (!geo) return;
+    _geo = geo;
+    notify(await apiPost(_sessionId, _geo));
+  });
 
   // Keep session alive
   _heartbeatTimer = setInterval(async () => {
@@ -100,7 +102,7 @@ export async function initPresence(onCountChange) {
 
   // Poll for count updates (other users joining/leaving)
   _pollTimer = setInterval(async () => {
-    notify(await apiGet());
+    if (document.visibilityState === 'visible') notify(await apiGet());
   }, POLL_MS);
 
   // Refresh when tab becomes visible after being hidden
@@ -110,8 +112,8 @@ export async function initPresence(onCountChange) {
     }
   });
 
-  // Remove session on tab close
-  window.addEventListener('beforeunload', () => apiDelete(_sessionId));
+  // Remove session on tab close (pagehide fires reliably on mobile too)
+  window.addEventListener('pagehide', () => apiDelete(_sessionId));
 
   return () => {
     clearInterval(_heartbeatTimer);

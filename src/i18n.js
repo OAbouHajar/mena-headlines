@@ -5,7 +5,8 @@ const STORAGE_KEY = 'ytmv_lang';
 const translations = {
   en: {
     // Header
-    appTitle: 'Middle East Live',
+    appTitle: 'MENA Live',
+    appTagline: 'Multi-Player',
     addChannel: 'Add Channel',
     theatreTitle: 'Theatre Mode (T)',
     refreshTitle: 'Refresh All (R)',
@@ -185,6 +186,10 @@ const translations = {
     marketBriefNow: 'Today',
     marketBriefDaysAgo: (d) => `${d}d ago`,
     presenceHeader: 'Where people connected from',
+    watchingNow: 'watching now',
+    dataTabMarkets: 'Markets',
+    dataTabFlights: 'Flights',
+    offlineNow: 'Not live right now — retrying automatically',
     // Chat
     chat: 'Chat',
     chatSubtitle: '🤖 3 AI analysts debate & reply every 30 min',
@@ -223,7 +228,8 @@ const translations = {
     predVotesTotal: 'votes',
   },
   ar: {
-    appTitle: 'Middle East Live',
+    appTitle: 'مينا لايف',
+    appTagline: 'مشغّل البث المتعدد',
     addChannel: 'إضافة قناة',
     theatreTitle: 'وضع المسرح (T)',
     refreshTitle: 'تحديث الكل (R)',
@@ -348,7 +354,7 @@ const translations = {
     resolving: '…',
     // Grid
     setStreamId: 'تعيين معرّف البث',
-    liveTag: 'يعمل',
+    liveTag: 'على الشاشة',
     // Groups
     groupLabel: 'المجموعة',
     groupNone: '— بدون مجموعة —',
@@ -397,6 +403,10 @@ const translations = {
     marketBriefNow: 'اليوم',
     marketBriefDaysAgo: (d) => `منذ ${d} يوم`,
     presenceHeader: 'من أي دول يتابع المستخدمون الأخبار',
+    watchingNow: 'يشاهدون الآن',
+    dataTabMarkets: 'الأسواق',
+    dataTabFlights: 'الطيران',
+    offlineNow: 'البث متوقف حالياً — نعيد المحاولة تلقائياً',
     // Chat
     chat: 'ساحة الحوار',
     chatSubtitle: '🤖 ٣ محللين AI يتناقشون ويردون كل ٤ ساعات',

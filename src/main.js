@@ -4,11 +4,9 @@ import { t, toggleLang, onLangChange } from './i18n.js';
 import { signInWithGoogle, signOutUser } from './firebase.js';
 import { onAuthReady } from './sync.js';
 import { NewsTicker } from './ticker.js';
-import { initIntelPanel, openIntelPanel, closeIntelPanel } from './intelligence.js';
-import { initStatsPanel, toggleStatsPanel, toggleFlightPanel } from './stats.js';
+import { initStatsPanel, toggleStatsPanel, toggleFlightPanel, closeDataPanel } from './stats.js';
 import { initPresence } from './presence.js';
 import { initChat } from './chat.js';
-import { initPredictions } from './predictions.js';
 
 // ============ DOM References ============
 const $ = (sel) => document.querySelector(sel);
@@ -134,13 +132,13 @@ async function checkLiveVideoId(handle, channelId) {
       ? `handle=${encodeURIComponent(handle)}`
       : `channelId=${encodeURIComponent(channelId)}`;
     const res = await fetch(`/api/check-live?${param}`);
-    if (!res.ok) return '';
+    if (!res.ok) return null;
     const data = await res.json();
     const videoId = data.videoId || '';
     _liveVideoCache.set(channelId, { videoId, ts: Date.now() });
     return videoId;
   } catch {
-    return '';
+    return null; // network/API error — caller falls back
   }
 }
 
@@ -224,9 +222,8 @@ function renderChannelCard(ch, index, isActive) {
       </div>
       <div class="channel-info">
         <div class="channel-name">${esc(ch.name)}${ch.channelId ? '' : ' \u26a0\ufe0f'}</div>
-        <div class="channel-status-line">${isActive ? t('liveTag') : ''}</div>
       </div>
-      ${isActive ? `<span class="ch-live-chip">${t('liveTag')}</span>` : ''}
+      ${isActive ? `<span class="ch-live-chip" title="${t('liveTag')}" aria-label="${t('liveTag')}"></span>` : ''}
       <div class="channel-actions">
         <button class="btn-icon-sm ch-fav-btn ${isFav ? 'ch-fav-active' : ''}" data-action="fav" data-id="${ch.id}" title="${t('group_fav')}">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
@@ -426,7 +423,12 @@ function renderGrid() {
 
     if (url) {
       cell.innerHTML = `
-        <iframe src="${url}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+        <iframe ${url.includes('live_stream?channel=') ? `data-pending="1" data-fallback="${url}"` : `src="${url}"`} allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+        <div class="cell-bug" aria-hidden="true">
+          <span class="cell-bug-live">LIVE</span>
+          ${ch.logo ? `<img class="cell-bug-logo" src="${esc(ch.logo)}" alt="" onerror="this.remove()">` : ''}
+          <span class="cell-bug-name">${esc(ch.name)}</span>
+        </div>
         <button class="fullscreen-exit-btn" data-action="fullscreen" aria-label="Exit fullscreen">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
@@ -489,20 +491,59 @@ async function resolveGridVideoIds() {
     cell.dataset.videoResolved = '1';
     promises.push(
       checkLiveVideoId(ch.handle, ch.channelId).then((videoId) => {
-        if (!videoId) return;
         const iframe = cell.querySelector('iframe');
         if (!iframe) return;
         const isMuted = !cell.dataset.unmuted;
-        const newUrl = embedVideoUrl(videoId, isMuted);
-        // Only update if the iframe is still using the channel-based fallback
-        if (iframe.src.includes('live_stream?channel=')) {
-          iframe.src = newUrl;
+        const pending = iframe.dataset.pending === '1';
+        if (videoId === null) {
+          // Live check unavailable — fall back to YouTube's channel embed
+          if (pending) { iframe.src = iframe.dataset.fallback; delete iframe.dataset.pending; }
+          return;
+        }
+        if (!videoId) {
+          // Channel is not live right now — show an offline card instead of a black player
+          if (pending) showOfflineCell(cell, ch);
+          return;
+        }
+        // Only update if the iframe is still pending or using the channel-based fallback
+        if (pending || iframe.src.includes('live_stream?channel=')) {
+          iframe.src = embedVideoUrl(videoId, isMuted);
+          delete iframe.dataset.pending;
         }
       })
     );
   });
 
   await Promise.allSettled(promises);
+}
+
+/** Replace a pending player with an "offline" card and retry periodically. */
+function showOfflineCell(cell, ch) {
+  const iframe = cell.querySelector('iframe');
+  if (!iframe || cell.querySelector('.cell-offline')) return;
+  iframe.style.display = 'none';
+  const card = document.createElement('div');
+  card.className = 'cell-offline';
+  card.innerHTML = `
+    ${ch.logo ? `<img class="cell-offline-logo" src="${esc(ch.logo)}" alt="">` : ''}
+    <div class="cell-offline-name">${esc(ch.name)}</div>
+    <div class="cell-offline-status"><span class="cell-offline-dot"></span>${t('offlineNow')}</div>
+    <a class="cell-offline-link" href="${channelPageUrl(ch.handle)}" target="_blank" rel="noopener">${t('openYT')}</a>`;
+  cell.appendChild(card);
+  cell.classList.add('is-offline');
+
+  const retry = setInterval(async () => {
+    if (!cell.isConnected) return clearInterval(retry);
+    _liveVideoCache.delete(ch.channelId);
+    const videoId = await checkLiveVideoId(ch.handle, ch.channelId);
+    if (!videoId) return;
+    clearInterval(retry);
+    card.remove();
+    cell.classList.remove('is-offline');
+    iframe.style.display = '';
+    iframe.src = embedVideoUrl(videoId, !cell.dataset.unmuted);
+    delete iframe.dataset.pending;
+  }, LIVE_CACHE_TTL);
 }
 
 // ============ Render All ============
@@ -669,12 +710,14 @@ videoGrid.addEventListener('click', (e) => {
         iframe.contentWindow.postMessage('{"event":"command","func":"unMute","args":""}', '*');
         // Mark as unmuted (track state on the element, don't touch iframe.src)
         cell.dataset.unmuted = '1';
+        cell.classList.add('on-air');
         btn.classList.add('cell-btn-unmuted');
         btn.querySelector('svg').innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>';
       } else {
         // Re-mute
         iframe.contentWindow.postMessage('{"event":"command","func":"mute","args":""}', '*');
         delete cell.dataset.unmuted;
+        cell.classList.remove('on-air');
         btn.classList.remove('cell-btn-unmuted');
         btn.querySelector('svg').innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>';
       }
@@ -766,7 +809,6 @@ $('#flightBtnMobile')?.addEventListener('click', () => toggleFlightPanel());
 $('#headerFlightTicker').addEventListener('click', () => toggleFlightPanel());
 $('#addChannelBtn').addEventListener('click', () => openModal());
 $('#addChannelBtnBottom').addEventListener('click', () => openModal());
-$('#intelBtn').addEventListener('click', () => openIntelPanel());
 $('#theatreBtn').addEventListener('click', () => document.body.classList.toggle('theatre'));
 $('#refreshBtn').addEventListener('click', () => {
   videoGrid.querySelectorAll('iframe').forEach((iframe) => {
@@ -836,7 +878,7 @@ document.addEventListener('keydown', (e) => {
       if (document.body.classList.contains('theatre')) document.body.classList.remove('theatre');
       closeSidebarMobile();
       closeModal();
-      closeIntelPanel();
+      closeDataPanel();
       break;
 
   }
@@ -990,20 +1032,13 @@ $('#langToggleBtn').addEventListener('click', toggleLang);
 translateStatic();
 render();
 new NewsTicker();
-initIntelPanel();
 initStatsPanel();
 initChat();
 
-initPredictions();
 
 // On mobile: force all panels closed so only the video grid shows
 if (isMobile()) {
-  document.getElementById('statsPanel')?.classList.add('closed');
-  document.getElementById('statsBtn')?.classList.remove('active');
-  document.getElementById('statsBtnMobile')?.classList.remove('active');
-  document.getElementById('flightPanel')?.classList.add('closed');
-  document.getElementById('flightBtn')?.classList.remove('active');
-  document.getElementById('flightBtnMobile')?.classList.remove('active');
+  closeDataPanel();
   document.getElementById('chatPanel')?.classList.add('closed');
   document.getElementById('chatHeaderBtn')?.classList.remove('active');
 }
@@ -1028,16 +1063,24 @@ if (isMobile()) {
     const rows = _lastLocations.map(loc => {
       const place = loc.city && loc.country ? `${loc.city}, ${loc.country}` : loc.country || loc.city || '—';
       return `<div class="pd-row">
-        <span class="pd-flag">${loc.flag}</span>
-        <span class="pd-place">${place}</span>
-        <span class="pd-count">${loc.count}</span>
+        <span class="pd-flag">${esc(loc.flag)}</span>
+        <span class="pd-place">${esc(place)}</span>
+        <span class="pd-count">${Number(loc.count) || 0}</span>
       </div>`;
     }).join('');
     dropdownEl.innerHTML = header + rows;
   }
 
+  const badgeEl = $('#liveUsersBadge');
+  let _lastCount = null;
   initPresence((count, locations) => {
-    if (countEl) countEl.textContent = count;
+    if (countEl && count !== _lastCount) {
+      countEl.textContent = Number(count).toLocaleString();
+      if (_lastCount !== null && badgeEl) {
+        badgeEl.classList.remove('bump'); void badgeEl.offsetWidth; badgeEl.classList.add('bump');
+      }
+      _lastCount = count;
+    }
     renderPresenceDropdown(locations);
   });
 
