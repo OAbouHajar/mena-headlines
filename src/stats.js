@@ -28,10 +28,11 @@ export function initStatsPanel() {
   // (Stats data will load when toggleStatsPanel opens it)
   // (Flight data will load when toggleFlightPanel opens it)
 
-  // Close button
-  document.getElementById('statsCloseBtn')?.addEventListener('click', () => toggleStatsPanel());
-  // Flight panel close button
-  document.getElementById('flightCloseBtn')?.addEventListener('click', () => toggleFlightPanel());
+  // Close button + tab switching
+  document.getElementById('dataCloseBtn')?.addEventListener('click', () => closeDataPanel());
+  document.querySelectorAll('#dataPanel .data-tab').forEach((btn) => {
+    btn.addEventListener('click', () => openDataPanel(btn.dataset.dataTab));
+  });
 
   // Fetch flight data once immediately in the background, then every 60 minutes.
   // Panel open/close never triggers a fetch — it only renders the cached snapshot.
@@ -47,8 +48,7 @@ export function initStatsPanel() {
           _fillFlightSlide(curSlide, _FLIGHT_ITEMS[_flightIdx]);
         }
         // Re-render only if the panel is currently open
-        const panel = document.getElementById('flightPanel');
-        if (panel && !panel.classList.contains('closed')) _renderFlightPanel(data);
+        if (_isTabOpen('flights')) _renderFlightPanel(data);
       })
       .catch(() => {})
       .finally(() => { _flightFetching = false; });
@@ -58,32 +58,80 @@ export function initStatsPanel() {
   _flightPollTimer = setInterval(_fetchFlightBackground, 3600000); // 60 minutes
 
   onLangChange(() => {
-    const panel = document.getElementById('statsPanel');
-    if (panel && !panel.classList.contains('closed')) loadStats();
+    if (_isTabOpen('markets')) loadStats();
     _briefLoaded = false;
     _mbHistoryCaches = {};
     _mbHistoryIndex = 0;
   });
 }
 
-export function toggleStatsPanel() {
-  const panel = document.getElementById('statsPanel');
-  const btn = document.getElementById('statsBtn');
-  const btnMobile = document.getElementById('statsBtnMobile');
+// ---------------------------------------------------------------------------
+// Data panel — one drawer, two tabs (markets | flights)
+// ---------------------------------------------------------------------------
+const _TAB_BUTTONS = {
+  markets: ['statsBtn', 'statsBtnMobile'],
+  flights: ['flightBtn', 'flightBtnMobile'],
+};
+
+function _dataPanel() { return document.getElementById('dataPanel'); }
+
+/** True when the data panel is open on the given tab. */
+function _isTabOpen(tab) {
+  const panel = _dataPanel();
+  return !!panel && !panel.classList.contains('closed') && panel.dataset.tab === tab;
+}
+
+function _syncDataButtons() {
+  const panel = _dataPanel();
+  const open = panel && !panel.classList.contains('closed');
+  for (const [tab, ids] of Object.entries(_TAB_BUTTONS)) {
+    const on = open && panel.dataset.tab === tab;
+    ids.forEach((id) => document.getElementById(id)?.classList.toggle('active', on));
+  }
+  panel?.querySelectorAll('.data-tab').forEach((b) => {
+    const on = b.dataset.dataTab === panel.dataset.tab;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+}
+
+/** Open the data panel on a tab and load that tab's data. */
+export function openDataPanel(tab = 'markets') {
+  const panel = _dataPanel();
   if (!panel) return;
-  const opening = panel.classList.contains('closed');
-  panel.classList.toggle('closed');
-  panel.classList.toggle('mobile-open', opening);
-  btn?.classList.toggle('active', opening);
-  btnMobile?.classList.toggle('active', opening);
-  if (opening) {
+  panel.dataset.tab = tab;
+  panel.classList.remove('closed');
+  panel.classList.add('mobile-open');
+  _syncDataButtons();
+  if (tab === 'markets') {
     if (!_statsLoaded) {
       _statsLoaded = true;
       loadStats();
       _pollTimer = setInterval(loadStats, POLL_MS);
     }
     if (!_chartFetched) loadCommodityChart();
+  } else if (_flightData) {
+    _renderFlightPanel(_flightData);
   }
+  // else: background flight fetch is in progress — it renders when it completes
+}
+
+export function closeDataPanel() {
+  const panel = _dataPanel();
+  if (!panel) return;
+  panel.classList.add('closed');
+  panel.classList.remove('mobile-open');
+  _syncDataButtons();
+}
+
+/** Header button: open on markets, or close if markets is already showing. */
+export function toggleStatsPanel() {
+  _isTabOpen('markets') ? closeDataPanel() : openDataPanel('markets');
+}
+
+/** Header button: open on flights, or close if flights is already showing. */
+export function toggleFlightPanel() {
+  _isTabOpen('flights') ? closeDataPanel() : openDataPanel('flights');
 }
 
 // ---------------------------------------------------------------------------
@@ -282,24 +330,6 @@ function _renderFlightPanel(data) {
     </div>
     <div class="flight-update-time">${t('flightLastUpdate')}: ${new Date().toLocaleTimeString(isAr ? 'ar-SA' : 'en-US', { hour: '2-digit', minute: '2-digit' })}</div>
   `;
-}
-
-export function toggleFlightPanel() {
-  const panel = document.getElementById('flightPanel');
-  const btn   = document.getElementById('flightBtn');
-  const btnMobile = document.getElementById('flightBtnMobile');
-  if (!panel) return;
-  const opening = panel.classList.contains('closed');
-  panel.classList.toggle('closed');
-  panel.classList.toggle('mobile-open', opening);
-  btn?.classList.toggle('active', opening);
-  btnMobile?.classList.toggle('active', opening);
-  if (opening) {
-    if (_flightData) {
-      _renderFlightPanel(_flightData);
-    }
-    // else: background fetch is in progress — it will render when it completes
-  }
 }
 
 // ---------------------------------------------------------------------------
@@ -784,7 +814,6 @@ function renderStats(container, data) {
   // Load AI brief once per day
   if (!_briefLoaded) {
     _briefLoaded = true;
-    loadMarketBrief(prices);
   }
 
   container.innerHTML = `

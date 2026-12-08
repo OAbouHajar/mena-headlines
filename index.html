@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Live Intelligence Platform</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%23111110'/><rect x='4' y='10' width='16' height='2' rx='1' fill='%234e7aa0'/><rect x='4' y='15' width='20' height='2' rx='1' fill='%234e7aa0' opacity='.65'/><rect x='4' y='20' width='12' height='2' rx='1' fill='%234e7aa0' opacity='.4'/><circle cx='26' cy='10' r='3' fill='%23b83030'/></svg>">
+    <title>MENA Live — Multi-Player</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2307080b'/%3E%3Crect x='3' y='4' width='8' height='7' rx='1.5' fill='%23ff3b3b'/%3E%3Crect x='13' y='4' width='8' height='7' rx='1.5' fill='%23fff' opacity='.6'/%3E%3Crect x='3' y='13' width='8' height='7' rx='1.5' fill='%23fff' opacity='.6'/%3E%3Crect x='13' y='13' width='8' height='7' rx='1.5' fill='%23fff' opacity='.3'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="/src/styles.css">
     <!-- Leaflet -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
@@ -37,11 +37,14 @@
             <button class="btn-icon" id="toggleSidebarBtn" title="Toggle Sidebar (S)">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
             </button>
-            <div class="header-logo">
-                <!-- Signal / broadcast mark -->
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 6h12M2 10h17M2 14h10"/><circle cx="20" cy="6" r="2" fill="currentColor" stroke="none"/></svg>
+            <div class="header-logo" aria-hidden="true">
+                <!-- Multiviewer mark: 2×2 screens, one on air -->
+                <svg width="22" height="22" viewBox="0 0 24 24"><rect x="2" y="3" width="9" height="8" rx="2" fill="#ff3b3b"/><rect x="13" y="3" width="9" height="8" rx="2" fill="currentColor" opacity=".55"/><rect x="2" y="13" width="9" height="8" rx="2" fill="currentColor" opacity=".55"/><rect x="13" y="13" width="9" height="8" rx="2" fill="currentColor" opacity=".3"/><path d="M5.5 5.3v3.4L8.4 7z" fill="#fff"/></svg>
             </div>
-            <h1 data-i18n="appTitle">Middle East Live</h1>
+            <div class="brand">
+                <h1 data-i18n="appTitle">MENA Live</h1>
+                <span class="brand-sub" data-i18n="appTagline">Multi-Player</span>
+            </div>
         </div>
 
         <!-- Live Price Ticker -->
@@ -64,7 +67,7 @@
             </div>
             <div class="header-ticker-divider"></div>
             <button class="btn btn-flight ticker-toggle-btn" id="flightBtn" aria-label="Flight Radar">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+                <svg class="plane-side" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 8.2h1.9l2.6 3.3h12.2c1.8 0 3.3 1.1 3.3 2.4s-1.5 2.4-3.3 2.4H6.2c-.7 0-1.3-.4-1.6-1L2 8.2z"/><path d="M9.6 11.5l2.9-5h2.2l-1.4 5z"/><path d="M10.4 16.3h3.2l-2.3 4.2H9.2z"/><circle cx="18.6" cy="13.4" r=".55" fill="#0e1015"/><circle cx="16.8" cy="13.4" r=".55" fill="#0e1015"/><circle cx="15" cy="13.4" r=".55" fill="#0e1015"/></svg>
                 <span class="ticker-toggle-label">عرض المزيد</span>
             </button>
             <div class="header-flight-ticker" id="headerFlightTicker">
@@ -89,35 +92,12 @@
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
             </button>
             <button class="btn btn-flight mobile-hdr-btn" id="flightBtnMobile" aria-label="Flight Radar">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+                <svg class="plane-side" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 8.2h1.9l2.6 3.3h12.2c1.8 0 3.3 1.1 3.3 2.4s-1.5 2.4-3.3 2.4H6.2c-.7 0-1.3-.4-1.6-1L2 8.2z"/><path d="M9.6 11.5l2.9-5h2.2l-1.4 5z"/><path d="M10.4 16.3h3.2l-2.3 4.2H9.2z"/><circle cx="18.6" cy="13.4" r=".55" fill="#0e1015"/><circle cx="16.8" cy="13.4" r=".55" fill="#0e1015"/><circle cx="15" cy="13.4" r=".55" fill="#0e1015"/></svg>
             </button>
 
             <button class="btn btn-chat" id="chatHeaderBtn" aria-label="Chat">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                 <span data-i18n="chat">Chat 💬</span>
-            </button>
-
-            <button class="btn btn-intel" id="intelBtn" aria-label="AI Intelligence">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                  <!-- Brain outline left lobe -->
-                  <path d="M9 3C6.5 3 4 5 4 7.5c0 1.2.5 2.3 1.3 3.1C4.5 11.5 4 12.7 4 14c0 2.2 1.5 4 3.5 4.5"/>
-                  <!-- Brain outline right lobe -->
-                  <path d="M15 3c2.5 0 5 2 5 4.5 0 1.2-.5 2.3-1.3 3.1.8.9 1.3 2.1 1.3 3.4 0 2.2-1.5 4-3.5 4.5"/>
-                  <!-- Center divide -->
-                  <line x1="12" y1="3" x2="12" y2="18.5"/>
-                  <!-- Neural nodes -->
-                  <circle cx="7.5" cy="8" r="1" fill="currentColor" stroke="none"/>
-                  <circle cx="7" cy="13" r="1" fill="currentColor" stroke="none"/>
-                  <circle cx="16.5" cy="8" r="1" fill="currentColor" stroke="none"/>
-                  <circle cx="17" cy="13" r="1" fill="currentColor" stroke="none"/>
-                  <circle cx="12" cy="11" r="1" fill="currentColor" stroke="none"/>
-                  <!-- Synapse connections -->
-                  <path d="M7.5 8 L12 11 L16.5 8"/>
-                  <path d="M7 13 L12 11 L17 13"/>
-                  <!-- Stem -->
-                  <path d="M10 18.5 Q12 20 14 18.5"/>
-                </svg>
-                <span data-i18n="intelBtn">AI Intelligence</span>
             </button>
             <a class="btn-icon" href="https://www.facebook.com/oabouhajar/" target="_blank" rel="noopener" title="Facebook">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
@@ -152,8 +132,8 @@
             <!-- Live online users -->
             <div class="live-users-badge" id="liveUsersBadge" title="Users online now">
                 <span class="live-dot"></span>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                <span id="liveUsersCount">1</span>
+                <span class="live-users-num" id="liveUsersCount">1</span>
+                <span class="live-users-label" data-i18n="watchingNow">watching now</span>
                 <div id="presenceDropdown" class="presence-dropdown"></div>
             </div>
             <!-- langToggleBtn hidden until EN content is ready -->
@@ -212,42 +192,44 @@
 
         </aside>
 
-        <!-- Standalone Stats Panel -->
-        <aside class="stats-standalone closed" id="statsPanel" aria-label="Statistics Panel">
-            <div class="stats-panel-header">
-                <h3 data-i18n="stats">إحصاءات</h3>
-                <button class="btn-icon-sm stats-close-btn" id="statsCloseBtn" title="Close">
+        <!-- Data Panel — markets + flights in one drawer with tabs -->
+        <aside class="stats-standalone data-panel closed" id="dataPanel" data-tab="markets" aria-label="Markets and flights">
+            <div class="stats-panel-header data-panel-header">
+                <div class="data-tabs" role="tablist">
+                    <button class="data-tab active" role="tab" aria-selected="true" data-data-tab="markets" id="dataTabMarkets">
+                        <span aria-hidden="true">🛢</span> <span data-i18n="dataTabMarkets">Markets</span>
+                    </button>
+                    <button class="data-tab" role="tab" aria-selected="false" data-data-tab="flights" id="dataTabFlights">
+                        <span aria-hidden="true">✈️</span> <span data-i18n="dataTabFlights">Flights</span>
+                    </button>
+                </div>
+                <button class="btn-icon-sm stats-close-btn" id="dataCloseBtn" title="Close" aria-label="Close">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6L6 18M6 6l12 12"/></svg>
                 </button>
             </div>
-            <!-- Fixed chart header (toggles only) -->
-            <div class="price-chart-header-bar">
-                <span class="price-chart-title" data-i18n="priceChartTitle">7-Day Price History</span>
-                <div class="price-chart-toggles" id="priceChartToggles"></div>
-            </div>
-            <!-- Single scrollable body: chart + commentary + prices + stocks -->
-            <div class="stats-body" id="statsBody">
-                <div class="price-chart-inner">
-                    <canvas id="priceHistoryCanvas"></canvas>
+
+            <!-- Markets tab -->
+            <section class="data-section" data-section="markets" role="tabpanel" aria-labelledby="dataTabMarkets">
+                <div class="price-chart-header-bar">
+                    <span class="price-chart-title" data-i18n="priceChartTitle">7-Day Price History</span>
+                    <div class="price-chart-toggles" id="priceChartToggles"></div>
                 </div>
-                <div class="price-commentary-wrap" id="priceCommentaryEl"></div>
-                <div id="statsContent">
+                <div class="stats-body" id="statsBody">
+                    <div class="price-chart-inner">
+                        <canvas id="priceHistoryCanvas"></canvas>
+                    </div>
+                    <div id="statsContent">
+                        <div class="stats-loading" data-i18n="statsLoading">Loading data…</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Flights tab -->
+            <section class="data-section" data-section="flights" role="tabpanel" aria-labelledby="dataTabFlights">
+                <div class="stats-body flight-body" id="flightBody">
                     <div class="stats-loading" data-i18n="statsLoading">Loading data…</div>
                 </div>
-            </div>
-        </aside>
-
-        <!-- Standalone Flight Radar Panel -->
-        <aside class="stats-standalone flight-standalone closed" id="flightPanel" aria-label="Flight Radar Panel">
-            <div class="stats-panel-header">
-                <h3 data-i18n="flightPanel">حالة الطيران ✈️</h3>
-                <button class="btn-icon-sm stats-close-btn" id="flightCloseBtn" title="Close">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6L6 18M6 6l12 12"/></svg>
-                </button>
-            </div>
-            <div class="stats-body flight-body" id="flightBody">
-                <div class="stats-loading" data-i18n="statsLoading">Loading data…</div>
-            </div>
+            </section>
         </aside>
 
         <!-- Video Area -->
@@ -358,62 +340,6 @@
             <!-- Ticker items injected via JS -->
         </div>
     </div>
-
-    <!-- Intelligence Backdrop -->
-    <div class="intel-backdrop" id="intelBackdrop"></div>
-
-    <!-- Intelligence Slide-Over Panel -->
-    <aside class="intel-panel" id="intelPanel" role="complementary" aria-label="AI Intelligence Panel">
-        <div class="intel-panel-header">
-            <div class="intel-panel-title-group">
-                <div class="intel-panel-title">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2a4 4 0 0 0-4 4 4 4 0 0 0 1.1 2.76C6.27 10.1 4 12.85 4 16h16c0-3.15-2.27-5.9-5.1-7.24A4 4 0 0 0 16 6a4 4 0 0 0-4-4z"/><path d="M9 16v2a3 3 0 0 0 6 0v-2"/></svg>
-                    Live Intelligence Summary
-                </div>
-                <span class="intel-timestamp" id="intelTimestamp"></span>
-            </div>
-            <!-- History timeline -->
-            <div class="intel-timeline" id="intelHistoryNav">
-                <!-- dots rendered by JS -->
-            </div>
-            <div class="intel-panel-actions">
-                <button class="btn-icon-sm" id="intelRefreshBtn" title="Refresh analysis">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-                </button>
-                <button class="btn-icon-sm" id="intelCloseBtn" title="Close (Esc)">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
-                </button>
-            </div>
-        </div>
-        <div class="intel-panel-body" id="intelBody">
-            <div class="intel-empty">
-                <p>Click refresh or wait for analysis to load.</p>
-            </div>
-        </div>
-    </aside>
-
-    <!-- Predictions Backdrop -->
-    <div class="intel-backdrop" id="predBackdrop"></div>
-
-    <!-- AI Challenge Slide-Over Panel -->
-    <aside class="intel-panel pred-panel" id="predPanel" role="complementary" aria-label="AI Challenge Panel">
-        <div class="intel-panel-header">
-            <div class="intel-panel-title-group">
-                <div class="intel-panel-title">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><circle cx="12" cy="17" r=".5" fill="currentColor"/></svg>
-                    <span data-i18n="predPanelTitle">AI Challenge</span>
-                </div>
-            </div>
-            <div class="intel-panel-actions">
-                <button class="btn-icon-sm" id="predCloseBtn" title="Close">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
-                </button>
-            </div>
-        </div>
-        <div class="intel-panel-body" id="predBody">
-            <div class="intel-empty"><p>Loading…</p></div>
-        </div>
-    </aside>
 
     <script type="module" src="/src/main.js"></script>
 </body>

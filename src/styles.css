@@ -1,5 +1,5 @@
 /* Google Fonts import for Arabic & Inter */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
 
 /* ============================================================
    DESIGN SYSTEM — Live Intelligence Platform
@@ -8,44 +8,48 @@
    ============================================================ */
 :root {
     --sidebar-width: 288px;
-    --header-height: 52px;
+    --header-height: 56px;
     --ticker-height: 75px;
     --card-header-h: 74px;
     --card-footer-h: 66px;
 
-    /* ── Base Surfaces (Deep Charcoal) ── */
-    --bg-base:            #0c0c0b;
-    --bg-surface:         #111110;
-    --bg-surface-2:       #161513;
-    --bg-surface-hover:   #1b1a18;
-    --bg-surface-active:  #1f1e1b;
-    --bg-grid:            #0e0d0c;
+    /* ── Base Surfaces — "control room" blue-black ── */
+    --bg-base:            #07080b;
+    --bg-surface:         #0e1015;
+    --bg-surface-2:       #14171e;
+    --bg-surface-hover:   #1a1e27;
+    --bg-surface-active:  #20252f;
+    --bg-grid:            #050608;
 
-    /* ── Accent — Muted Slate Blue (analytical, editorial) ── */
-    --accent:             #4e7aa0;
-    --accent-hover:       #3d6688;
-    --accent-light:       #709ec4;
-    --accent-subtle:      #5c8db5;
-    --accent-focus:       rgba(78, 122, 160, 0.22);
-    --accent-glow:        rgba(78, 122, 160, 0.10);
-    --accent-glow-strong: rgba(78, 122, 160, 0.22);
+    /* ── Accent — Broadcast Red (brand + LIVE) ── */
+    --accent:             #ff3b3b;
+    --accent-hover:       #e62e2e;
+    --accent-light:       #ff6b6b;
+    --accent-subtle:      #ff8a8a;
+    --accent-focus:       rgba(255, 59, 59, 0.25);
+    --accent-glow:        rgba(255, 59, 59, 0.10);
+    --accent-glow-strong: rgba(255, 59, 59, 0.24);
 
-    /* ── Alert — Breaking / Urgent ONLY ── */
-    --alert:              #b83030;
-    --alert-light:        #d85252;
-    --alert-glow:         rgba(184, 48, 48, 0.25);
+    /* ── Tally — audio / on-air ── */
+    --tally:              #22c55e;
+    --tally-glow:         rgba(34, 197, 94, 0.35);
+
+    /* ── Alert — Breaking / Urgent ── */
+    --alert:              #ff3b3b;
+    --alert-light:        #ff6b6b;
+    --alert-glow:         rgba(255, 59, 59, 0.25);
 
     /* ── Text ── */
-    --text-primary:       #ddd9d3;
-    --text-secondary:     #857f76;
-    --text-muted:         #4a4338;
-    --text-label:         #a09890;
+    --text-primary:       #eef0f4;
+    --text-secondary:     #8b93a3;
+    --text-muted:         #4b5262;
+    --text-label:         #b4bac6;
 
-    /* ── Borders (Slate-tinted) ── */
-    --border:             rgba(120, 150, 180, 0.10);
-    --border-light:       rgba(120, 150, 180, 0.17);
-    --border-strong:      rgba(120, 150, 180, 0.28);
-    --border-neutral:     rgba(170, 190, 210, 0.07);
+    /* ── Borders ── */
+    --border:             rgba(255, 255, 255, 0.06);
+    --border-light:       rgba(255, 255, 255, 0.10);
+    --border-strong:      rgba(255, 255, 255, 0.18);
+    --border-neutral:     rgba(255, 255, 255, 0.05);
 
     /* ── Semantic States ── */
     --success: #4a9460;
@@ -59,9 +63,9 @@
     --shadow-modal: 0 36px 80px -16px rgba(0,0,0,0.95), 0 0 0 1px var(--border-strong);
 
     /* ── Curves & Motion ── */
-    --radius-lg: 12px;
-    --radius:     8px;
-    --radius-sm:  4px;
+    --radius-lg: 16px;
+    --radius:     12px;
+    --radius-sm:  8px;
     --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
     --ease-elastic: cubic-bezier(0.87, 0, 0.13, 1);
     --transition: 0.20s var(--ease-out-expo);
@@ -87,7 +91,7 @@ body {
 
 [dir="rtl"] body,
 [dir="rtl"] {
-    font-family: 'Noto Kufi Arabic', 'Inter', system-ui, sans-serif;
+    font-family: 'IBM Plex Sans Arabic', 'Inter', system-ui, sans-serif;
 }
 
 /* Focus states — amber outline */
@@ -664,6 +668,13 @@ input[type="text"]::placeholder { color: var(--text-muted); }
     padding: 6px 0;
     font-size: 11.5px;
     gap: 6px;
+    background: var(--success);
+    border-color: rgba(74, 148, 96, .5);
+    box-shadow: 0 2px 10px rgba(74, 148, 96, .28);
+}
+.sidebar-add-btn:hover {
+    background: #5faf78;
+    border-color: rgba(74, 148, 96, .7);
 }
 .channel-card {
     display: flex;
@@ -4969,3 +4980,305 @@ a.news-source-label:hover { filter: brightness(1.2); }
 }
 
 
+
+/* ================================================================
+   MULTI-PLAYER IDENTITY  (Dec 2026)
+   A broadcast multiviewer: blue-black canvas, broadcast red for
+   brand + LIVE, green tally for the tile whose audio is on air.
+   This layer intentionally sits last so it overrides older rules.
+   ================================================================ */
+
+/* ── Header ── */
+.header {
+    background: linear-gradient(180deg, #11141b 0%, #0c0e13 100%);
+    border-bottom: 1px solid var(--border);
+}
+.header::after {
+    background: linear-gradient(90deg, transparent, rgba(255,59,59,.45) 50%, transparent);
+    opacity: .6;
+}
+.header-logo {
+    width: 34px; height: 34px;
+    background: #050608;
+    border: 1px solid var(--border-light);
+    border-radius: 10px;
+    color: #fff;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.02), 0 4px 14px -4px rgba(255,59,59,.35);
+}
+.brand { display: flex; flex-direction: column; line-height: 1.05; gap: 2px; }
+.header .brand h1 {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: .02em;
+    text-transform: none;
+    color: var(--text-primary);
+}
+.brand-sub {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--accent-light);
+}
+[dir="rtl"] .brand-sub { letter-spacing: 0; text-transform: none; font-size: 11px; }
+
+/* ── Header buttons ── */
+.btn-icon {
+    border-radius: 10px;
+    color: var(--text-secondary);
+}
+.btn-icon:hover { color: var(--text-primary); background: var(--bg-surface-hover); }
+
+/* ── Status chips: oil + flights (whole chip is one target) ── */
+.header-price-bar {
+    border: none;
+    gap: 8px;
+    padding: 0 6px;
+    align-self: center;
+}
+.header-ticker-divider { display: none; }
+.ticker-toggle-btn {
+    height: 36px;
+    border-radius: 10px 0 0 10px;
+    border: 1px solid var(--border-light) !important;
+    border-right: none !important;
+    background: var(--bg-surface-2) !important;
+    padding: 0 9px !important;
+}
+[dir="rtl"] .ticker-toggle-btn { border-radius: 0 10px 10px 0; border-right: 1px solid var(--border-light) !important; border-left: none !important; }
+.ticker-toggle-btn::before { display: none; }
+.ticker-toggle-label { display: none !important; }
+.header-price-ticker,
+.header-flight-ticker {
+    height: 36px;
+    background: var(--bg-surface-2);
+    border: 1px solid var(--border-light);
+    border-left: none;
+    border-radius: 0 10px 10px 0;
+    cursor: pointer;
+    transition: background var(--transition), border-color var(--transition);
+}
+[dir="rtl"] .header-price-ticker,
+[dir="rtl"] .header-flight-ticker { border-radius: 10px 0 0 10px; border-left: 1px solid var(--border-light); border-right: none; }
+.header-price-ticker:hover,
+.header-flight-ticker:hover,
+.ticker-toggle-btn:hover { background: var(--bg-surface-hover) !important; }
+.ticker-toggle-btn.btn-stats  { color: #4ade80 !important; }
+.ticker-toggle-btn.btn-flight { color: #60a5fa !important; }
+.ticker-toggle-btn.active { background: var(--bg-surface-active) !important; }
+.hpc-price { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--text-primary); }
+.hpc-change.up   { color: #4ade80; }
+.hpc-change.down { color: #ff6b6b; }
+
+/* ── Live viewers — prominent on-air counter ── */
+.live-users-badge {
+    gap: 7px;
+    height: 36px;
+    padding: 0 14px 0 12px;
+    background: rgba(255,59,59,.10);
+    border: 1px solid rgba(255,59,59,.35);
+    border-radius: 999px;
+    color: var(--text-primary);
+    cursor: pointer;
+    box-shadow: 0 0 0 0 rgba(255,59,59,.0);
+}
+.live-users-badge:hover { background: rgba(255,59,59,.16); }
+.live-users-badge .live-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 0 rgba(255,59,59,.7);
+    animation: onAirPulse 1.8s ease-out infinite;
+}
+.live-users-num {
+    font-size: 15px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: #fff;
+}
+.live-users-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #ffb4b4;
+}
+.live-users-badge.bump .live-users-num { animation: countBump .5s var(--ease-out-expo); }
+.presence-dropdown { border-color: rgba(255,59,59,.25); background: var(--bg-surface-2); }
+.pd-header { color: var(--accent-light); background: rgba(255,59,59,.06); }
+.presence-dropdown::before { border-bottom-color: var(--bg-surface-2); }
+@keyframes onAirPulse {
+    0%   { box-shadow: 0 0 0 0 rgba(255,59,59,.65); }
+    70%  { box-shadow: 0 0 0 7px rgba(255,59,59,0); }
+    100% { box-shadow: 0 0 0 0 rgba(255,59,59,0); }
+}
+@keyframes countBump {
+    0% { transform: scale(1); } 40% { transform: scale(1.35); color: var(--accent-light); } 100% { transform: scale(1); }
+}
+
+/* ── Sidebar ── */
+.sidebar { background: var(--bg-surface); border-color: var(--border); }
+.sidebar-tab.active { color: var(--text-primary); }
+.sidebar-tab::after { background: var(--accent); height: 2px; }
+.channel-card { border-radius: 10px; }
+.channel-card:hover { background: var(--bg-surface-hover); }
+.channel-card.active,
+.channel-card.is-active {
+    background: linear-gradient(90deg, rgba(255,59,59,.10), transparent 70%);
+    border-color: rgba(255,59,59,.22);
+}
+[dir="rtl"] .channel-card.active,
+[dir="rtl"] .channel-card.is-active { background: linear-gradient(270deg, rgba(255,59,59,.10), transparent 70%); }
+.channel-card::before { background: var(--accent); width: 3px; }
+
+/* ── Player wall ── */
+.video-area { background: var(--bg-grid); }
+.video-grid { gap: 8px; padding: 8px; }
+/* No more dimming the other streams — a multi-player keeps every screen readable */
+.video-grid:hover .video-cell:not(:hover) { opacity: 1; filter: none; transform: none; }
+.video-cell {
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,.06);
+    box-shadow: 0 10px 30px -12px rgba(0,0,0,.9);
+    transition: border-color .25s, box-shadow .25s;
+}
+.video-cell:hover {
+    border-color: rgba(255,255,255,.18);
+    box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 16px 40px -10px rgba(0,0,0,.95);
+}
+/* On-air tally: the tile whose sound is on */
+.video-cell.on-air {
+    border-color: var(--tally);
+    box-shadow: 0 0 0 2px var(--tally), 0 0 28px -4px var(--tally-glow);
+}
+.video-cell.on-air .cell-bug-live { background: var(--tally); }
+.video-cell.on-air .cell-bug-live::after { content: ' • 🔊'; }
+
+/* Channel bug — always visible, hides on hover so YouTube controls stay usable */
+.cell-bug {
+    position: absolute;
+    bottom: 10px;
+    inset-inline-start: 10px;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    max-width: calc(100% - 20px);
+    padding: 4px 10px 4px 4px;
+    background: rgba(5,6,8,.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,.10);
+    border-radius: 999px;
+    pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease;
+}
+[dir="rtl"] .cell-bug { padding: 4px 4px 4px 10px; }
+.video-cell:hover .cell-bug { opacity: 0; transform: translateY(4px); }
+.cell-bug-live {
+    font: 800 9.5px/1 'Inter', sans-serif;
+    letter-spacing: .08em;
+    color: #fff;
+    background: var(--accent);
+    padding: 4px 7px;
+    border-radius: 999px;
+    flex-shrink: 0;
+}
+.cell-bug-logo { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.cell-bug-name {
+    font-size: 12px; font-weight: 600; color: #fff;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cell-overlay-bar {
+    height: 56px;
+    background: linear-gradient(to bottom, rgba(5,6,8,.9), transparent);
+}
+.cell-btn { border-radius: 9px; }
+
+/* ── News ticker ── */
+.news-ticker {
+    background: #0b0d12;
+    border-top: 1px solid var(--border);
+}
+
+/* ── Buttons ── */
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-chat.active { color: var(--accent-light); }
+
+@media (max-width: 900px) {
+    .brand-sub { display: none; }
+    .live-users-label { display: none; }
+    .live-users-badge { padding: 0 10px; height: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .live-users-badge .live-dot { animation: none; }
+}
+
+/* ── Offline tile ── */
+.video-cell.is-offline .cell-bug { display: none; }
+.cell-offline {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px; padding: 16px; text-align: center;
+    background: radial-gradient(circle at 50% 40%, #151922 0%, #07080b 70%);
+}
+.cell-offline-logo { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; filter: grayscale(1); opacity: .7; }
+.cell-offline-name { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+.cell-offline-status { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--text-secondary); }
+.cell-offline-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-muted); }
+.cell-offline-link {
+    margin-top: 4px; font-size: 12px; font-weight: 600; color: var(--text-primary);
+    padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border-strong); text-decoration: none;
+}
+.cell-offline-link:hover { background: var(--bg-surface-hover); }
+
+/* Sidebar: active channel = small red tally dot (frees room for the name) */
+.ch-live-chip {
+    width: 8px !important; height: 8px !important; min-width: 0 !important;
+    padding: 0 !important; font-size: 0 !important;
+    border-radius: 50% !important; border: none !important;
+    background: var(--accent) !important;
+    box-shadow: 0 0 8px rgba(255,59,59,.6);
+    flex-shrink: 0;
+}
+
+/* Touch devices: the top overlay bar is always visible there, so the bug would duplicate it */
+@media (hover: none) {
+    .cell-bug { display: none; }
+}
+
+/* ── Data panel: markets + flights in one drawer ── */
+.data-panel { width: 400px; }
+.data-panel.closed { width: 0; }
+.data-panel-header { padding: 10px 12px; gap: 10px; }
+.data-tabs {
+    display: flex;
+    flex: 1;
+    gap: 4px;
+    padding: 4px;
+    background: var(--bg-base);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+.data-tab {
+    flex: 1;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    height: 34px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--transition), color var(--transition);
+}
+.data-tab:hover { color: var(--text-primary); }
+.data-tab.active {
+    background: var(--bg-surface-active);
+    color: var(--text-primary);
+    box-shadow: 0 1px 0 rgba(255,255,255,.05) inset, 0 2px 8px -2px rgba(0,0,0,.6);
+}
+.data-section { display: none; flex: 1; min-height: 0; flex-direction: column; }
+.data-panel[data-tab="markets"] .data-section[data-section="markets"],
+.data-panel[data-tab="flights"] .data-section[data-section="flights"] { display: flex; }
